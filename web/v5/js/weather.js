@@ -8,7 +8,14 @@ import { applyWeather } from '../../assets/weather/engine.mjs';
 export const WEATHER_STATES = STATES;
 let sky = null, handle = null;
 
+let current = null;
+export const currentState = () => current;
+// 右上角天气气泡：web/assets/weather-bubbles/（GPT 的 16 张，统一裁边缩到 512px；原图在 original/）
+export const bubbleUrl = id => { const s = STATES.find(x => x.id === id) || STATES[0]; return `../assets/weather-bubbles/${s.file}.png`; };
+export { stateName };
 function show(state, still) {
+  current = state;
+  dispatchEvent(new CustomEvent('wx-state', { detail: state }));
   try { handle = applyWeather(sky, state, { motion: still ? 'off' : 'auto' }); handle.ready?.catch(() => {}); } catch (e) { console.warn('天气画不出来', e); }
 }
 const line = (state, d, src) => `${stateName(state)}${d && d.temp != null ? ' · ' + Math.round(d.temp) + '°C' : ''}${src ? ' · ' + src : ''}`;

@@ -48,6 +48,14 @@ const { propose, parseDate, parseTime } = await import('../web/v5/js/quick.js');
   console.log('ok 纯函数');
 }
 
+// 16 张天气气泡和 16 种天气一一对应
+{
+  const { STATES } = await import('../web/weather/weather.mjs');
+  const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'web', 'assets', 'weather-bubbles');
+  for (const s of STATES) { await fs.access(path.join(dir, s.file + '.png')); await fs.access(path.join(dir, 'original', s.file + '.png')); }
+  console.log('ok 天气气泡 16 张');
+}
+
 /* ---------- 浏览器 ---------- */
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'web');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp' };
@@ -107,6 +115,11 @@ try {
   let d = await db();
   assert.equal(d.ledger.length, 1); assert.equal(d.tasks[0].title, '景观课 第 3 次作业');
   for (const [k, v] of Object.entries(V4)) assert.equal(await page.evaluate(k => localStorage.getItem(k), k), v, k + ' 不该被改');
+  // 右上角天气气泡：跟着当前天气，图存在
+  await page.waitForSelector('#wxBubble:not([hidden])');
+  const scene = await page.getAttribute('#sky .weather-v4-scene', 'data-state');
+  assert.equal(await page.getAttribute('#wxBubble', 'data-state'), scene);
+  assert.ok(await page.evaluate(() => new Promise(r => { const i = document.querySelector('#wxBubble img'); i.complete ? r(i.naturalWidth > 0) : (i.onload = () => r(true), i.onerror = () => r(false)); })), '气泡图要加载得出来');
   if (shots) await page.screenshot({ path: shots + '/v5-today.png' });
 
   // 2. 快捷输入：记账要先确认
@@ -214,6 +227,12 @@ try {
 
   // 10. 备份：导出不含令牌；导入要连点两次
   await page.click('[data-tab=today]'); await page.click('[data-go=settings]');
+  assert.ok(await page.isHidden('#wxBubble'), '气泡只在今日页');
+  await page.selectOption('#wxMode', 'snow'); await page.click('#back');
+  await page.waitForSelector('#wxBubble[data-state=snow]:not([hidden])');
+  assert.match(await page.getAttribute('#wxBubble img', 'src'), /weather-bubbles\/09_snow\.png$/);
+  if (shots) await page.screenshot({ path: shots + '/v5-snow.png' });
+  await page.click('[data-go=settings]');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#bkExport')]);
   assert.match(dl.suggestedFilename(), /^wsr5-backup-\d{8}\.json$/);
   const bk = JSON.parse(await fs.readFile(await dl.path(), 'utf8'));

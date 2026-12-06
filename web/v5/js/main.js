@@ -4,7 +4,7 @@ import * as M from './model.js';
 import * as store from './store.js';
 import { propose } from './quick.js';
 import { loadFeeds, cachedFeeds, mergeForApp } from './feed.js';
-import { initWeather, setWeatherMode, WEATHER_STATES } from './weather.js';
+import { initWeather, setWeatherMode, WEATHER_STATES, currentState, bubbleUrl, stateName } from './weather.js';
 
 const $ = s => document.querySelector(s);
 const V = $('#view');
@@ -345,12 +345,23 @@ function render() {
   V.innerHTML = ({ today: vToday, growth: vGrowth, career: vCareer, office: vOffice, memory: vMemory, wallet: vWallet, settings: vSettings })[t]();
   if (t === 'office') bindStack();
   if (t === 'settings') { const s = $('#wxMode'); if (s) s.value = ui.weather || 'auto'; }
-  if (t === 'today') drawWxLine();
+  if (t === 'today') drawWxLine(); else drawBubble();
   if (keepFocus) { const i = $('#quickIn'); i?.focus(); i?.setSelectionRange(i.value.length, i.value.length); }
   updateUndo();
 }
 let wxLine = '';
-function drawWxLine() { const el = $('#wxline'); if (el) el.textContent = wxLine || '天气加载中…'; }
+function drawWxLine() { const el = $('#wxline'); if (el) el.textContent = wxLine || '天气加载中…'; drawBubble(); }
+// 右上角的天气气泡：只在今日页，跟着当前天气换图
+function drawBubble() {
+  const b = $('#wxBubble'), st = currentState();
+  b.hidden = ui.tab !== 'today' || !st;
+  if (!st) return;
+  const src = bubbleUrl(st);
+  if (b.dataset.state !== st) { b.dataset.state = st; b.querySelector('img').src = src; }
+  b.setAttribute('aria-label', `现在是${stateName(st)}。点一下用我的位置更新`);
+  b.title = wxLine || stateName(st);
+}
+addEventListener('wx-state', drawBubble);
 
 let sheetOn = false;
 function openSheet(html, after) { $('#sheetBody').innerHTML = html; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#sheet').scrollTop = 0; sheetOn = true; if (after) requestAnimationFrame(after); }
@@ -478,6 +489,7 @@ V.addEventListener('submit', onSubmit); $('#sheet').addEventListener('submit', o
 V.addEventListener('change', onChangeEv); $('#sheet').addEventListener('change', onChangeEv);
 V.addEventListener('input', onInput);
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; ui.tab = b.dataset.tab; saveUi(); render(); scrollTo({ top: 0 }); });
+$('#wxBubble').addEventListener('click', () => { wxLine = '定位中…'; drawWxLine(); setWeatherMode(ui.weather || 'auto', { ask: true }).then(l => { wxLine = l; drawWxLine(); }); });
 $('#back').addEventListener('click', () => { ui.tab = 'today'; saveUi(); render(); });
 $('#undo').addEventListener('click', () => { const l = store.undo(); if (l) { remerge(cachedFeeds()); toast('撤销了：' + l); viewPop = null; if (sheetOn) closeSheet(); else render(); } });
 $('#scrim').addEventListener('click', closeSheet);
