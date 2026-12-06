@@ -15,6 +15,10 @@ const md = d => d ? d.slice(5).replace('-', '/') : '';
 const today = () => M.ymd(new Date());
 const SRC_NAME = { claude: 'Claude', gpt: 'GPT' };
 const TITLES = { today: '今日', growth: '成长', career: '生涯', office: '办事处', memory: '记忆', wallet: '钱包', settings: '设置' };
+const SUBTITLES = { today: 'TODAY', growth: 'GROWTH', career: 'CAREER', office: 'OFFICE', memory: 'MEMORY', wallet: 'WALLET', settings: 'SETTINGS' };
+const ico = (id, cls = '') => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const ZONE_ICON = { inbox: 'inbox', desk: 'desk', watch: 'watch', done: 'archive' };
+const greet = () => { const h = new Date().getHours(); return h < 5 ? '夜深了' : h < 11 ? '早安' : h < 14 ? '午安' : h < 18 ? '下午好' : '晚上好'; };
 
 store.load();
 const ui = store.uiPrefs();
@@ -49,15 +53,15 @@ function vToday() {
   <div class="glass me">
     <div><button class="avatar" id="avatar" data-e="${e}" aria-label="我的形象：点一下看状态，连点三下表示今天状态好">我的形象<br>（待设计）</button>
       <div class="energy" aria-label="精力 ${e}/3">${[1, 2, 3].map(i => `<i class="${i <= e ? 'on' : ''}"></i>`).join('')}</div></div>
-    <div class="grow"><div style="font-weight:800">${new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })}</div>
+    <div class="grow"><div class="greet">${greet()}，闻神</div><div class="date">${new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })}</div>
       <button type="button" class="hint" id="wxline" style="border:0;background:none;padding:0;text-align:left">天气加载中…</button></div>
-    <div class="corner"><button disabled title="游园排在最后做">游园</button><button data-go="wallet">钱包</button><button data-go="settings">设置</button></div>
+    <div class="corner"><button disabled title="游园排在最后做">${ico('park')}<span>游园</span></button><button data-go="wallet">${ico('wallet')}<span>钱包</span></button><button data-go="settings">${ico('settings')}<span>设置</span></button></div>
   </div>
   <form class="glass" id="quickF">
-    <div class="quick"><input id="quickIn" autocomplete="off" placeholder="说一句：景观课作业交了 / 午饭 12 欧 / 明天三点见教授" aria-label="快捷输入" value="${esc(quickText)}"><button class="btn pri">好</button></div>
+    <div class="quick"><span class="qmic">${ico('mic')}</span><input id="quickIn" autocomplete="off" placeholder="说一句：景观课作业交了 / 午饭 12 欧" aria-label="快捷输入" value="${esc(quickText)}"><button class="btn pri go" aria-label="好">${ico('send')}</button></div>
     <div id="qcards">${proposals.map(qcard).join('')}</div>
   </form>
-  ${cds.length ? `<div class="glass"><h2>倒计时</h2><div class="cd">${cds.map(c => `<button class="c" data-cd="${esc(c.ref.type)}:${esc(c.ref.id)}"><div class="n">${c.n === 0 ? '今天' : c.n}</div><small>${c.n === 0 ? '' : '天 · '}${esc(M.EVENT_TYPES[c.kind] || '')}</small><small>${esc(c.title)}</small></button>`).join('')}</div></div>` : ''}
+  ${cds.length ? `<div class="glass"><h2>倒计时</h2><div class="cd">${cds.map(c => `<button class="c" data-cd="${esc(c.ref.type)}:${esc(c.ref.id)}"><div class="n num">${c.n === 0 ? '今天' : c.n}</div><small>${c.n === 0 ? '' : '天 · '}${esc(M.EVENT_TYPES[c.kind] || '')}</small><small>${esc(c.title)}</small></button>`).join('')}</div></div>` : ''}
   <div class="glass"><div class="row"><h2 class="grow" style="margin:0">今天的事</h2><button class="btn sm" data-open="addTask">+ 加一件</button></div>
     ${dailies.length || open.length ? [...dailies.map(t => taskRow(t, true)), ...open.map(t => taskRow(t))].join('') : '<div class="empty">今天没有要做的事。上面说一句就能加。</div>'}
     ${later.length ? `<p class="hint">之后还有 ${later.length} 件（有截止日的到那天才出现）</p>` : ''}
@@ -136,12 +140,12 @@ function applyProposal(i) {
 
 /* ---------- 办事处 ---------- */
 function vOffice() {
-  return `<div class="desks">${[['intel', '情报站'], ['school', '学校']].map(([v, n]) => `<button data-desk="${v}" aria-pressed="${(ui.desk || 'intel') === v}">${n}</button>`).join('')}</div>${(ui.desk || 'intel') === 'school' ? vSchool() : vIntel()}`;
+  return `<div class="desks">${[['intel', '情报站'], ['school', '学校']].map(([v, n]) => `<button data-desk="${v}" aria-pressed="${(ui.desk || 'intel') === v}">${ico(v === 'intel' ? 'inbox' : 'school')}${n}</button>`).join('')}</div>${(ui.desk || 'intel') === 'school' ? vSchool() : vIntel()}`;
 }
 function vIntel() {
   const db = store.get(), z = ui.zone || 'inbox';
   const counts = Object.fromEntries(M.ZONES.map(k => [k, M.zoneList(db, FEED.items, k).length]));
-  const head = `<div class="zones">${M.ZONES.map(k => `<button data-zone="${k}" aria-pressed="${z === k}"><span class="placeholder obj">${M.ZONE_NAME[k]}</span><b>${M.ZONE_LABEL[k]}</b><span>${counts[k]}</span></button>`).join('')}</div>`;
+  const head = `<div class="zones">${M.ZONES.map(k => `<button data-zone="${k}" aria-pressed="${z === k}"><span class="obj" title="${M.ZONE_NAME[k]}">${ico(ZONE_ICON[k])}</span><b>${M.ZONE_LABEL[k]}</b><span class="num">${counts[k]}</span></button>`).join('')}</div>`;
   const status = feedInfo.source === 'none' ? '<p class="hint">还没读到情报（没网或仓库暂时打不开）。</p>' : feedInfo.source === 'cache' ? `<p class="hint">离线，显示上次读到的（${new Date(feedInfo.at).toLocaleString('zh-CN')}）</p>` : '';
   if (z === 'inbox') {
     const stack = M.inboxStack(db, FEED.items);
@@ -288,11 +292,11 @@ function vWallet() {
   const db = store.get(), L = db.ledger, P = M.periods(), mt = M.monthly(L), mx = Math.max(1, ...mt.flatMap(x => [x.in, x.out]));
   const cats = M.byCategory(L, P[1][1], P[1][2]), cmax = Math.max(1, ...cats.map(c => c[1]));
   const list = [...L].sort((a, b) => b.d.localeCompare(a.d) || String(b.id).localeCompare(String(a.id))).slice(0, 60);
-  return `<div class="stats">${P.map(([n, a, b]) => { const s = M.sumRange(L, a, b); return `<div class="stat"><span>${n}结余</span><div class="n ${s.net < 0 ? 'neg' : ''}">${eur(s.net)}</div><span style="font-weight:500">+${eur(s.in)} / −${eur(s.out)}</span></div>`; }).join('')}</div>
+  return `<div class="stats">${P.map(([n, a, b]) => { const s = M.sumRange(L, a, b); return `<div class="stat"><span>${n}结余</span><div class="n num ${s.net < 0 ? 'neg' : ''}">${eur(s.net)}</div><span style="font-weight:500">+${eur(s.in)} / −${eur(s.out)}</span></div>`; }).join('')}</div>
   <div class="glass" style="margin-top:12px"><div class="row"><h2 class="grow" style="margin:0">近六个月</h2><button class="btn pri sm" data-open="addLedger">记一笔</button></div>
     <div class="bars">${mt.map(x => `<div class="b"><span>${x.m.slice(5)}月</span><div><i style="width:${x.in / mx * 100}%;background:var(--ok)"></i><i style="width:${x.out / mx * 100}%;background:var(--warn)"></i></div></div>`).join('')}</div><p class="hint"><span class="pos">■ 收入</span>　<span class="neg">■ 支出</span>　也可以在今日页直接说「午饭 12 欧」</p></div>
   <div class="glass"><h2>本月花在哪</h2>${cats.length ? `<div class="bars">${cats.map(([c, a]) => `<div class="b" style="grid-template-columns:4em 1fr 4.5em"><span>${esc(c)}</span><div><i style="width:${a / cmax * 100}%;background:var(--accent)"></i></div><span>${eur(a)}</span></div>`).join('')}</div>` : '<div class="empty">本月还没有支出。</div>'}</div>
-  <div class="glass"><div class="row"><h2 class="grow" style="margin:0">存钱目标</h2><button class="btn sm" data-open="addGoal">+ 目标</button></div>${db.goals.length ? db.goals.map(g => { const p = M.goalProgress(L, g); return `<div class="ent"><span class="t">${esc(g.title)}<small>从 ${esc(md(g.from))} 起结余 ${eur(p.saved)} / ${eur(g.target)}</small><div class="meter"><i style="width:${p.pct}%"></i></div></span><b>${p.pct}%</b><button class="x" data-delgoal="${esc(g.id)}" aria-label="删除目标">×</button></div>`; }).join('') : '<div class="empty">还没有目标。按「从哪天起的结余」算进度。</div>'}</div>
+  <div class="glass"><div class="row"><h2 class="grow" style="margin:0">存钱目标</h2><button class="btn sm" data-open="addGoal">+ 目标</button></div>${db.goals.length ? db.goals.map(g => { const p = M.goalProgress(L, g); return `<div class="ent"><span class="t">${esc(g.title)}<small>从 ${esc(md(g.from))} 起结余 ${eur(p.saved)} / ${eur(g.target)}</small><div class="meter"><i style="width:${p.pct}%"></i></div></span><b class="num">${p.pct}%</b><button class="x" data-delgoal="${esc(g.id)}" aria-label="删除目标">×</button></div>`; }).join('') : '<div class="empty">还没有目标。按「从哪天起的结余」算进度。</div>'}</div>
   <div class="glass"><h2>最近记录</h2>${list.length ? list.map(e => `<div class="ent"><span class="t">${esc(e.c)}${e.n ? ' · ' + esc(e.n) : ''}<small>${esc(md(e.d))}</small></span><b class="${e.t === 'in' ? 'pos' : ''}">${e.t === 'in' ? '+' : '−'}${eur(e.a)}</b><button class="x" data-delled="${esc(e.id)}" aria-label="删除">×</button></div>`).join('') : '<div class="empty">记下第一笔。</div>'}</div>`;
 }
 function ledgerSheet(t = 'out') {
@@ -337,7 +341,7 @@ function updateUndo() { const b = $('#undo'); b.disabled = !store.canUndo(); b.t
 function render() {
   const t = ui.tab;
   document.body.dataset.tab = t;
-  $('#title').textContent = TITLES[t] || '';
+  $('#title').textContent = TITLES[t] || ''; $('#subtitle').textContent = SUBTITLES[t] || '';
   $('#back').hidden = !(t === 'wallet' || t === 'settings');
   document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const n = M.inboxStack(store.get(), FEED.items).length, c = $('#cnt'); c.hidden = !n; c.textContent = n;
