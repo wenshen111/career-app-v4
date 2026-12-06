@@ -21,3 +21,4 @@ jobs:
       - run: node tests/smoke.mjs
       - run: node tests/sync.mjs
       - run: node tests/weather.mjs
+      - run: node tests/v5.mjs
