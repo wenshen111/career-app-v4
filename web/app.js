@@ -53,7 +53,7 @@ function xp() {
   return x + S.todos.filter(t => t.done).length * 2 + FEED.filter(f => f.status === 'done').length * 5 + Math.min(200, L.entries.length);
 }
 const level = () => { const x = xp(), lv = Math.floor(Math.sqrt(x / 12)) + 1, a = 12 * (lv - 1) ** 2, b = 12 * lv ** 2; return {x, lv, a, b}; };
-const TITLES = ['见习发掘员', '探方能手', '地层侦探', '遗址主管', '发掘领队', '考古探险家', '遗产守护者', '传说级考古学家'];
+const TITLES = ['见习生', '新手', '熟手', '骨干', '领队', '探险家', '守护者', '传说'];
 function streak() { let n = 0; const d = new Date(); if (!S.days[TODAY]) d.setDate(d.getDate() - 1); while (S.days[ymd(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
 const touch = () => { S.days[TODAY] = 1; };
 const parked = id => !!(S.wait[id] || S.later[id]);
@@ -263,7 +263,7 @@ function vMap() {
     const paths = MAP.countries.map(c => { const g = regOf[c.id]; if (!g) return `<path d="${c.d}" style="fill:var(--land)"/>`; const v = mval(g); const pct = ui.metric === 'p' ? Math.min(100, 10 + Math.round(v * 1.6)) : Math.max(8, v); return `<path class="rg" data-open="region" data-id="${g.id}" d="${c.d}" style="fill:color-mix(in oklab,var(--coral) ${pct}%,var(--land))"><title>${esc(g.n)}</title></path>`; }).join('');
     const r = ui.mview === 'eu' ? 2.4 : 4.5;
     const pins = D.pins.map(p => { const xy = p.xy || (MAP.cities || {})[p.c]; if (!xy) return ''; return `<circle cx="${xy[0]}" cy="${xy[1]}" r="${r}" fill="${p.r ? 'var(--sky)' : 'var(--ink)'}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"><title>${esc(p.n)}${p.r ? ' · ' + wprob(p.r) + '%' : ''}</title></circle>`; }).join('');
-    svg = `<svg id="map" viewBox="${vb.join(' ')}" role="img" aria-label="考古职业版图">${paths}${pins}</svg>`;
+    svg = `<svg id="map" viewBox="${vb.join(' ')}" role="img" aria-label="职业版图">${paths}${pins}</svg>`;
   }
   const ranked = [...D.regions].sort((a, b) => mval(b) - mval(a));
   const ML = {p: '成功率', s: '工资', v: '发展价值'};
@@ -366,16 +366,16 @@ function ledgerSheet() {
 }
 function todoSheet() {
   sheetKind = 'todo';
-  openSheet(`<h3>加一个待办</h3><form id="todoF"><input id="todoIn" maxlength="80" placeholder="比如：给AFALULA项目负责人写邮件" aria-label="待办"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px"><input id="todoDue" type="date" aria-label="截止日期（可不填）"><button class="btn pri">添加</button></div></form>`, () => $('#todoIn').focus());
+  openSheet(`<h3>加一个待办</h3><form id="todoF"><input id="todoIn" maxlength="80" placeholder="比如：给项目负责人写邮件" aria-label="待办"><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px"><input id="todoDue" type="date" aria-label="截止日期（可不填）"><button class="btn pri">添加</button></div></form>`, () => $('#todoIn').focus());
 }
 
 /* ============ 说一句: understand, then confirm ============ */
-const EXAMPLES = ['完成了', '考试过了', '学了两小时德语', '午饭12欧', '周五前给老师发邮件', '那个兼职申请了'];
+const EXAMPLES = ['完成了', '考试过了', '学了两小时外语', '午饭12欧', '周五前给老师发邮件', '那个兼职申请了'];
 let capture = null;
 function captureSheet(pre = '') {
   sheetKind = 'capture'; capture = {text: pre, actions: [], reply: ''}; chat = null;
   openSheet(`<h3>说一句</h3><div class="sub">做完了什么、花了什么钱、要做什么。我来找对应的项目，你确认就记上。只说「完成了」也行，我一步步问你。</div>
-  <form id="capF"><textarea id="capIn" maxlength="300" placeholder="比如：今天学了一小时德语，午饭花了12欧" aria-label="说一句">${esc(pre)}</textarea>
+  <form id="capF"><textarea id="capIn" maxlength="300" placeholder="比如：今天学了一小时外语，午饭花了12欧" aria-label="说一句">${esc(pre)}</textarea>
   <div class="ex">${EXAMPLES.map(e => `<button type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div>
   <div class="btns"><button class="btn pri" style="flex:1;justify-content:center"><svg width="18" height="18"><use href="#i-spark"/></svg>识别</button></div></form><div id="capOut"></div>`, () => $('#capIn').focus());
 }
@@ -475,7 +475,7 @@ function drawActs(via) {
   const live = capture.actions.filter(a => !a.done && a.kind !== 'note').length;
   out.innerHTML = capture.actions.length
     ? `<div class="mascot" style="display:flex;gap:10px;align-items:center;margin-top:14px"><svg width="44" height="44" aria-hidden="true"><use href="#pot"/></svg><div class="bubble" style="background:var(--card);box-shadow:var(--sh)">${esc(capture.reply || '找到这些，帮你对一下：')}</div></div>${capture.actions.map(actHtml).join('')}${live > 1 ? `<div class="btns"><button class="btn pri" data-applyall="1" style="flex:1;justify-content:center">全部记上（${live}）</button></div>` : ''}<p class="hint">${via === 'claude' ? '由 Claude 识别' : '本机识别'}，不对就点别的选项或「不用」。</p>`
-    : mascotEmpty('没找到可以记的内容。换个说法试试，比如「学了一小时德语」或「午饭12欧」。');
+    : mascotEmpty('没找到可以记的内容。换个说法试试，比如「学了一小时外语」或「午饭12欧」。');
 }
 function applyAct(i, silent) {
   const a = capture.actions[i]; if (!a || a.done) return;
@@ -594,7 +594,7 @@ function doSquares(n) {
 function noneOfThem() {
   const t = chat.q || chat.raw; chat.log.push({me: 1, t: '都不是'});
   if (chat.q && chat.q.length >= 2) { S.todos.push({id: 't' + Date.now().toString(36), t: chat.q.slice(0, 80), done: true, d: TODAY, due: null}); afterChange(false); chat.log.push({t: `那我把「${chat.q}」记成今天完成的一件事（+2 经验）。如果它应该算进某个修炼项目，跟 Claude 说一声加进目录。还有别的吗？`}); }
-  else chat.log.push({t: `没找到「${t}」对应的。打字告诉我是哪件事，比如「德语那个完成了」。还有别的吗？`});
+  else chat.log.push({t: `没找到「${t}」对应的。打字告诉我是哪件事，比如「外语那个完成了」。还有别的吗？`});
   chat.step = 'end'; drawChat();
 }
 // typed replies during the chat
@@ -630,7 +630,7 @@ function chatOpts() {
 function drawChat() {
   const out = $('#capOut'); if (!out || !chat) return;
   out.innerHTML = `<div class="chat">${chat.log.map(m => m.me ? `<div class="me">${esc(m.t)}</div>` : `<div class="bot"><svg aria-hidden="true"><use href="#pot"/></svg><div class="bubble">${esc(m.t)}</div></div>`).join('')}<div class="alts" id="chatOpts">${chatOpts()}</div></div><p class="hint">本机识别，按按钮或直接打字回答都行。</p>`;
-  $('#capIn').placeholder = chat.step === 'end' ? '还有别的？比如：德语那个也完成了' : '也可以直接打字回答';
+  $('#capIn').placeholder = chat.step === 'end' ? '还有别的？比如：外语那个也完成了' : '也可以直接打字回答';
   requestAnimationFrame(() => { const o = $('#chatOpts'); if (o && o.scrollIntoView) o.scrollIntoView({block: 'nearest', behavior: 'smooth'}); });
 }
 function chatClick(t) {

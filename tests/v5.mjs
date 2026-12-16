@@ -28,7 +28,7 @@ const { propose, parseDate, parseTime } = await import('../web/v5/js/quick.js');
   assert.equal(p.type, 'complete'); assert.equal(p.candidates[0].ref.id, 't1'); assert.ok(p.strong);
   p = propose('线性代数考试改到1月25日', ctx)[0];
   assert.deepEqual([p.type, p.update, p.eventId, p.date], ['exam', true, 'e1', '2027-01-25'], '已有考试时只改那一条');
-  p = propose('明天下午三点见教授', ctx)[0];
+  p = propose('明天下午三点见老师', ctx)[0];
   assert.deepEqual([p.type, p.etype, p.date, p.time], ['event', 'meeting', '2026-12-07', '15:00']);
   p = propose('刚游了泳', ctx)[0];
   assert.equal(p.type, 'wellbeing');
@@ -159,7 +159,7 @@ try {
   d = await db(); assert.equal(d.events.length, 1, '还是只有一条'); assert.equal(d.events[0].date, `${y}-03-25`); assert.equal(d.events[0].id, evId);
   assert.match(await page.textContent(`[data-cd="event:${evId}"]`), /线性代数/);
 
-  // 5. 情报站：两边都发的 Agora 合成一张，右下两个来源
+  // 5. 情报站：两边都发的同一条合成一张，右下两个来源
   await page.click('[data-tab=office]');
   await page.waitForSelector('.card.front');
   assert.equal(await page.locator('.zones [data-zone=inbox] span').last().textContent(), '3', '4 条合成 3 条');
