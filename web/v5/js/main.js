@@ -53,12 +53,12 @@ function vToday() {
   <div class="glass me">
     <div><button class="avatar" id="avatar" data-e="${e}" aria-label="我的形象：点一下看状态，连点三下表示今天状态好">我的形象<br>（待设计）</button>
       <div class="energy" aria-label="精力 ${e}/3">${[1, 2, 3].map(i => `<i class="${i <= e ? 'on' : ''}"></i>`).join('')}</div></div>
-    <div class="grow"><div class="greet">${greet()}，闻神</div><div class="date">${new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })}</div>
+    <div class="grow"><div class="greet">${greet()}</div><div class="date">${new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })}</div>
       <button type="button" class="hint" id="wxline" style="border:0;background:none;padding:0;text-align:left">天气加载中…</button></div>
     <div class="corner"><button disabled title="游园排在最后做">${ico('park')}<span>游园</span></button><button data-go="wallet">${ico('wallet')}<span>钱包</span></button><button data-go="settings">${ico('settings')}<span>设置</span></button></div>
   </div>
   <form class="glass" id="quickF">
-    <div class="quick"><span class="qmic">${ico('mic')}</span><input id="quickIn" autocomplete="off" placeholder="说一句：景观课作业交了 / 午饭 12 欧" aria-label="快捷输入" value="${esc(quickText)}"><button class="btn pri go" aria-label="好">${ico('send')}</button></div>
+    <div class="quick"><span class="qmic">${ico('mic')}</span><input id="quickIn" autocomplete="off" placeholder="说一句：作业交了 / 午饭 12 欧" aria-label="快捷输入" value="${esc(quickText)}"><button class="btn pri go" aria-label="好">${ico('send')}</button></div>
     <div id="qcards">${proposals.map(qcard).join('')}</div>
   </form>
   ${cds.length ? `<div class="glass"><h2>倒计时</h2><div class="cd">${cds.map(c => `<button class="c" data-cd="${esc(c.ref.type)}:${esc(c.ref.id)}"><div class="n num">${c.n === 0 ? '今天' : c.n}</div><small>${c.n === 0 ? '' : '天 · '}${esc(M.EVENT_TYPES[c.kind] || '')}</small><small>${esc(c.title)}</small></button>`).join('')}</div></div>` : ''}
@@ -428,7 +428,7 @@ function onClick(e) {
 const closeIfSheet = () => { if (sheetOn) { $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); sheetOn = false; } };
 
 function taskSheet() { openSheet(`<h3>加一件事</h3><form id="taskF" class="form"><input id="tT" placeholder="比如：查邮件" required><input id="tD" type="date" aria-label="截止日（可选）"><label class="qopt"><input type="checkbox" id="tDaily"> 每天都做（日常）</label><button class="btn pri">加上</button></form>`); }
-function addCourseSheet() { openSheet(`<h3>新课程</h3><form id="courseF" class="form"><input id="cN" placeholder="课名，比如：景观考古" required><select id="cO">${OBJECTS.map(o => `<option>${o}</option>`).join('')}</select><p class="hint">物件代表课程主题，图等 GPT 出。</p><button class="btn pri">加上</button></form>`); }
+function addCourseSheet() { openSheet(`<h3>新课程</h3><form id="courseF" class="form"><input id="cN" placeholder="课名，比如：统计学" required><select id="cO">${OBJECTS.map(o => `<option>${o}</option>`).join('')}</select><p class="hint">物件代表课程主题，图等 GPT 出。</p><button class="btn pri">加上</button></form>`); }
 function goalSheet() { openSheet(`<h3>存钱目标</h3><form id="goalF" class="form"><input id="gT" placeholder="比如：夏天田野的路费" required><input id="gA" type="number" min="1" step="1" placeholder="目标金额 €" required><label class="hint">从哪天开始算 <input id="gF" type="date" value="${today()}"></label><button class="btn pri">加上</button></form>`); }
 
 function onSubmit(e) {

@@ -18,7 +18,7 @@ export const EVENT_TYPES = { exam: '考试', deadline: '截止', meeting: '约�
 export const SLOTS = { calendar: '日历', note: '小纸条', file: '文件箱', sticky: '便签', book: '书和论文', homework: '作业本' };
 export const OUT_CATS = ['吃饭', '房租', '交通', '学习', '田野', '娱乐', '日用', '其他'];
 export const IN_CATS = ['工资', '兼职收入', '奖学金', '家里', '其他收入'];
-// 联络器默认在不在（v3 第三节推荐，闻神还没拍板）。存在 prefs 里，设置页能改。
+// 联络器默认在不在（v3 第三节推荐，还没拍板）。存在 prefs 里，设置页能改。
 export const COMPANION_DEFAULTS = { today: false, growth: false, career: false, office: true, memory: false, wallet: false, park: true };
 
 export const pad = n => String(n).padStart(2, '0');

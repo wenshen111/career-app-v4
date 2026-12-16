@@ -17,7 +17,7 @@ export function grams(s) {
   }
   return out;
 }
-// 0..1：她这句话里的词，有多少出现在事项名字里（用较短的一边做分母，这样「景观课作业」能对上很长的标题）
+// 0..1：她这句话里的词，有多少出现在事项名字里（用较短的一边做分母，这样「统计课作业」能对上很长的标题）
 export function score(query, title) {
   const q = grams(query), t = grams(title);
   if (!q.size || !t.size) return 0;
@@ -73,7 +73,7 @@ export function parseDate(text, now = new Date()) {
       return `${y}-${pad(mo)}-${pad(da)}`;
     }
   }
-  if ((m = t.match(/(?:^|[^\d.])(\d{1,2})[/.](\d{1,2})(?![\d.]|\s*(?:€|欧|eur|块|元))/i))) { // 12/20 或 12.20（日/月 在意大利常见，这里按 月/日；先这么定）
+  if ((m = t.match(/(?:^|[^\d.])(\d{1,2})[/.](\d{1,2})(?![\d.]|\s*(?:€|欧|eur|块|元))/i))) { // 12/20 或 12.20（日/月 在欧洲常见，这里按 月/日；先这么定）
     const mo = +m[1], da = +m[2];
     if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) { let y = now.getFullYear(); if (`${y}-${pad(mo)}-${pad(da)}` < ymd(base)) y++; return `${y}-${pad(mo)}-${pad(da)}`; }
   }

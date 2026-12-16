@@ -6,6 +6,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
+const ROUTES = await (await import('node:fs/promises')).readFile(new URL('./fixtures/routes.fixture.json', import.meta.url), 'utf8');
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'web');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json' };
@@ -23,6 +24,8 @@ const errors = [];
 let failed = false;
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  // 路线数据不在公开仓库里：测试用 tests/fixtures 里的假数据当作这台设备的缓存
+  await ctx.addInitScript(d => { if (!localStorage.getItem('wsr4-routes')) localStorage.setItem('wsr4-routes', d); }, ROUTES);
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(String(e)));

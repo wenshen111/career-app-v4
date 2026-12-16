@@ -1,6 +1,6 @@
 # 挣钱路线图 · v4 网页版留档
 
-这是闻神的职业养成 App 的 **v4 网页版**。它现在仍然能用；长期会由 GPT 主导开发的新 App 接替，这个仓库只做两件事：**备份**和**小补丁**。
+这是一个职业养成 App 的 **v4 网页版**。它现在仍然能用；长期会由 GPT 主导开发的新 App 接替，这个仓库只做两件事：**备份**和**小补丁**。
 
 ## 打开
 
@@ -11,14 +11,15 @@
 ## 数据存在哪
 
 - 所有记录存在**这台设备的浏览器**里（开了自动同步时，另有一份在你的私有仓库）（localStorage：`wsr4-state`、`wsr4-hist`、`wsr4-ledger`、`wsr4-model`、`wsr4-feed`）。
-- 仓库里**没有**任何个人数据，也没有任何密钥。
+- 仓库里**没有**任何个人数据，也没有任何密钥。路线、项目、加成数字、地区备注在私有仓库的 `routes.json`（见下面「v4.3」）。
 - 换设备、换浏览器、清浏览器数据之前，先在 App 顶部点「备份」→「导出备份」，得到 `wsr4-backup-YYYYMMDD.json`；到新设备上「导入备份」即可。
 
 ## 目录
 
 | 路径 | 内容 |
 | --- | --- |
-| `web/` | App 本体：`index.html`、`app.js`、`data.js`（路线、项目、加成数字）、`map.json`（地图） |
+| `web/` | App 本体：`index.html`、`data-loader.js`（从私有仓库读路线数据）、`app.js`、`map.json`（地图，只有国家轮廓） |
+| `tests/fixtures/routes.fixture.json` | 测试用的假路线数据（不是真的） |
 | `.github/workflows/pages.yml` | 把 `web/` 发布到 GitHub Pages |
 | `.github/workflows/pages-smoke.yml` + `tests/smoke.mjs` | 冒烟测试：起静态服务器，用 Playwright 点导出、导入、「完成了」对话 |
 
@@ -29,7 +30,7 @@
 - 今日页多了「等结果 · 回头再说」一栏，情报站多了「等结果」分栏，随时能拉回。
 - 修炼项目只能「等结果」或「回头再说」，不能「不考虑」：那会改成功率，而这个仓库不改算法。
 
-本地跑测试：`npm i --no-save playwright && npx playwright install chromium && node tests/smoke.mjs && node tests/sync.mjs`
+本地跑测试：`npm i --no-save playwright && npx playwright install chromium && node tests/routes.mjs && node tests/smoke.mjs && node tests/sync.mjs`
 
 ## v4.2 自动同步（换设备数据也在）
 
@@ -46,9 +47,19 @@
 - 填的仓库如果是公开的，App 会拒绝连接。
 - 在 claude.ai 里打开时由 Claude 的云端同步，这里不用设置。
 
+## v4.3 路线数据挪进私有仓库
+
+路线、项目、加成数字、地区备注、地图上的城市不再放在这个公开仓库里，改放在私有仓库 `career-app-data` 根目录的 `routes.json`（格式就是原来的 `DATA` 对象，城市点多一个 `xy` 坐标）。
+
+- 打开 App 时 `web/data-loader.js` 用令牌读 `routes.json`：已经开了自动同步的设备直接用 `wsr4-sync` 里的令牌；没开的会出一个表，填一次仓库和令牌（存在本机 `wsr4-routes-access`，不碰同步设置）。
+- 读到的那份缓存在本机 `wsr4-routes`，下次打开先用缓存马上打开，后台再取新的。
+- 填的仓库如果是公开的，会拒绝。
+- 改路线数据：直接改私有仓库里的 `routes.json`。
+
 ## 改动规则
 
-- 不改成功率算法，不改 `data.js` 里的数字。
+- 不改成功率算法，不改 `routes.json` 里的数字。
+- 公开仓库里不写任何个人信息（路线、学校、城市、背景都不写）；测试只用假数据。
 - 纯浏览器 API，不加任何依赖。
 - 每次补丁把右上角版本号加一位小版本（v4.1、v4.2…）。
 
