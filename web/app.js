@@ -18,7 +18,7 @@ const COL = id => D.colors[id] || '#ff7a59';
 const LVL = 20;
 
 /* ============ state ============ */
-const VER = 'v4.2', SYNCK = ['state', 'hist', 'ledger', 'model', 'feed'];
+const VER = 'v4.3', SYNCK = ['state', 'hist', 'ledger', 'model', 'feed'];
 const LS = {
   get(k, d) { try { const v = localStorage.getItem('wsr4-' + k) ?? localStorage.getItem('wsr3-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('wsr4-' + k, JSON.stringify(v)); if (SYNCK.includes(k)) syncDirty(); } catch (e) {} }
@@ -262,7 +262,7 @@ function vMap() {
     const vb = MAP.view[ui.mview === 'eu' ? 'eu' : 'world'];
     const paths = MAP.countries.map(c => { const g = regOf[c.id]; if (!g) return `<path d="${c.d}" style="fill:var(--land)"/>`; const v = mval(g); const pct = ui.metric === 'p' ? Math.min(100, 10 + Math.round(v * 1.6)) : Math.max(8, v); return `<path class="rg" data-open="region" data-id="${g.id}" d="${c.d}" style="fill:color-mix(in oklab,var(--coral) ${pct}%,var(--land))"><title>${esc(g.n)}</title></path>`; }).join('');
     const r = ui.mview === 'eu' ? 2.4 : 4.5;
-    const pins = D.pins.map(p => { const xy = MAP.cities[p.c]; return `<circle cx="${xy[0]}" cy="${xy[1]}" r="${r}" fill="${p.r ? 'var(--sky)' : 'var(--ink)'}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"><title>${esc(p.n)}${p.r ? ' · ' + wprob(p.r) + '%' : ''}</title></circle>`; }).join('');
+    const pins = D.pins.map(p => { const xy = p.xy || (MAP.cities || {})[p.c]; if (!xy) return ''; return `<circle cx="${xy[0]}" cy="${xy[1]}" r="${r}" fill="${p.r ? 'var(--sky)' : 'var(--ink)'}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"><title>${esc(p.n)}${p.r ? ' · ' + wprob(p.r) + '%' : ''}</title></circle>`; }).join('');
     svg = `<svg id="map" viewBox="${vb.join(' ')}" role="img" aria-label="考古职业版图">${paths}${pins}</svg>`;
   }
   const ranked = [...D.regions].sort((a, b) => mval(b) - mval(a));
@@ -370,7 +370,7 @@ function todoSheet() {
 }
 
 /* ============ 说一句: understand, then confirm ============ */
-const EXAMPLES = ['完成了', 'A1/A3考过了', '学了两小时德语', '午饭12欧', '周五前给教授发邮件', 'Mercor那个申请了'];
+const EXAMPLES = ['完成了', '考试过了', '学了两小时德语', '午饭12欧', '周五前给老师发邮件', '那个兼职申请了'];
 let capture = null;
 function captureSheet(pre = '') {
   sheetKind = 'capture'; capture = {text: pre, actions: [], reply: ''}; chat = null;

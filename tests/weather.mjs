@@ -81,7 +81,7 @@ try {
   await ctx.close();
 
   // 2b. 定位成功 + 接口返回暴雨 → 显示暴雨、温度、风速，并写缓存
-  const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, geolocation: { latitude: 44.49, longitude: 11.34 }, permissions: ['geolocation'] });
+  const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, geolocation: { latitude: 48.86, longitude: 2.35 }, permissions: ['geolocation'] });
   let fail = false;
   await ctx2.route(/api\.open-meteo\.com/, r => fail ? r.abort() : r.fulfill({ json: { current: { time: '2026-11-28T10:00', weather_code: 65, is_day: 1, temperature_2m: 9.4, wind_speed_10m: 22 } } }));
   await ctx2.route(/air-quality-api\.open-meteo\.com/, r => r.fulfill({ json: { current: { dust: 3 } } }));

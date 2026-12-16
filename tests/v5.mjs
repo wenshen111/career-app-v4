@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { claudeFeed, gptFeed } from './v5-fixtures.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
+const ROUTES = await (await import('node:fs/promises')).readFile(new URL('./fixtures/routes.fixture.json', import.meta.url), 'utf8');
 
 /* ---------- 纯函数（Node 里直接 import） ---------- */
 const M = await import('../web/v5/js/model.js');
@@ -20,12 +21,12 @@ const { propose, parseDate, parseTime } = await import('../web/v5/js/quick.js');
   assert.equal(parseDate('3天后', now), '2026-12-09');
   assert.equal(parseTime('下午三点半'), '15:30');
   assert.equal(parseTime('9:05'), '09:05');
-  const ctx = { now, tasks: [{ id: 't1', title: '景观课 第 3 次作业' }], events: [{ id: 'e1', type: 'exam', title: '石器分析 考试', courseId: 'c1', date: '2027-01-20' }], courses: [{ id: 'c1', name: '石器分析' }], intel: [] };
+  const ctx = { now, tasks: [{ id: 't1', title: '统计课 第 3 次作业' }], events: [{ id: 'e1', type: 'exam', title: '线性代数 考试', courseId: 'c1', date: '2027-01-20' }], courses: [{ id: 'c1', name: '线性代数' }], intel: [] };
   let p = propose('午饭 12 欧', ctx)[0];
   assert.deepEqual([p.type, p.entry.a, p.entry.c, p.entry.t], ['ledger', 12, '吃饭', 'out']);
-  p = propose('景观课作业交了', ctx)[0];
+  p = propose('统计课作业交了', ctx)[0];
   assert.equal(p.type, 'complete'); assert.equal(p.candidates[0].ref.id, 't1'); assert.ok(p.strong);
-  p = propose('石器分析考试改到1月25日', ctx)[0];
+  p = propose('线性代数考试改到1月25日', ctx)[0];
   assert.deepEqual([p.type, p.update, p.eventId, p.date], ['exam', true, 'e1', '2027-01-25'], '已有考试时只改那一条');
   p = propose('明天下午三点见教授', ctx)[0];
   assert.deepEqual([p.type, p.etype, p.date, p.time], ['event', 'meeting', '2026-12-07', '15:00']);
@@ -35,7 +36,7 @@ const { propose, parseDate, parseTime } = await import('../web/v5/js/quick.js');
   assert.equal(p.type, 'complete'); assert.equal(p.candidates.length, 0, '认不出来就不给候选，让她新建');
 
   // 考试只存一份
-  const db = M.emptyDb(); db.courses.push({ id: 'c1', name: '石器分析', status: 'active' });
+  const db = M.emptyDb(); db.courses.push({ id: 'c1', name: '线性代数', status: 'active' });
   M.setCourseExam(db, 'c1', '2027-01-20'); M.setCourseExam(db, 'c1', '2027-01-25');
   assert.equal(db.events.length, 1); assert.equal(M.courseExam(db, 'c1').date, '2027-01-25');
   assert.equal(M.countdowns(db, [], new Date('2027-01-01T10:00:00'))[0].ref.id, db.events[0].id, '倒计时引用原记录');
@@ -94,6 +95,8 @@ let failed = false;
 const shots = process.env.V5_SHOTS;
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, hasTouch: false });
+  // 路线数据不在公开仓库里：测试用 tests/fixtures 里的假数据当作这台设备的缓存
+  await ctx.addInitScript(d => { if (!localStorage.getItem('wsr4-routes')) localStorage.setItem('wsr4-routes', d); }, ROUTES);
   await ctx.route(/raw\.githubusercontent\.com\/wenshen111\/career-feed\/main\/feed-claude\.json/, r => r.fulfill({ contentType: 'text/plain', body: JSON.stringify(claudeFeed) }));
   await ctx.route(/raw\.githubusercontent\.com\/wenshen111\/career-feed\/main\/feed-gpt\.json/, r => r.fulfill({ contentType: 'text/plain', body: JSON.stringify(gptFeed) }));
   await ctx.route(/open-meteo\.com|fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -103,7 +106,7 @@ try {
   // 模拟这台设备用过 v4：有账、有待办、连过同步
   const V4 = {
     'wsr4-ledger': JSON.stringify({ entries: [{ id: 'e1', d: '2026-11-20', t: 'out', a: 12, c: '吃饭', n: '午饭' }] }),
-    'wsr4-state': JSON.stringify({ checks: {}, cnt: {}, days: {}, todos: [{ id: 't1', t: '景观课 第 3 次作业', done: false, d: '2026-11-20', due: null }] }),
+    'wsr4-state': JSON.stringify({ checks: {}, cnt: {}, days: {}, todos: [{ id: 't1', t: '统计课 第 3 次作业', done: false, d: '2026-11-20', due: null }] }),
     'wsr4-sync': JSON.stringify({ repo: 'me/data', token: 'github_pat_TEST_TOKEN_0123456789', base: 1, sha: 'v4sha' }),
   };
   await page.addInitScript(v4 => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(v4)) localStorage.setItem(k, v); } }, V4);
@@ -113,7 +116,7 @@ try {
   // 1. 第一次打开：v4 的账和待办搬过来，v4 的数据一个字没变；天气画出来了
   await page.waitForSelector('#sky .weather-v4-scene', { state: 'attached', timeout: 15000 });
   let d = await db();
-  assert.equal(d.ledger.length, 1); assert.equal(d.tasks[0].title, '景观课 第 3 次作业');
+  assert.equal(d.ledger.length, 1); assert.equal(d.tasks[0].title, '统计课 第 3 次作业');
   for (const [k, v] of Object.entries(V4)) assert.equal(await page.evaluate(k => localStorage.getItem(k), k), v, k + ' 不该被改');
   // 右上角天气气泡：跟着当前天气，图存在
   await page.waitForSelector('#wxBubble:not([hidden])');
@@ -129,16 +132,16 @@ try {
   await page.click('[data-qok]');
   assert.equal((await db()).ledger.length, 2);
 
-  // 3. 「景观课作业交了」→ 匹配到已有待办 → 确认后勾掉
-  await page.fill('#quickIn', '景观课作业交了'); await page.click('#quickF button.pri');
-  await page.waitForSelector('.qcard >> text=景观课 第 3 次作业');
+  // 3. 「统计课作业交了」→ 匹配到已有待办 → 确认后勾掉
+  await page.fill('#quickIn', '统计课作业交了'); await page.click('#quickF button.pri');
+  await page.waitForSelector('.qcard >> text=统计课 第 3 次作业');
   await page.click('[data-qok]');
   d = await db(); assert.equal(d.tasks[0].done, true);
   assert.ok(d.activity.some(a => a.type === 'task.done'), '勾掉算一次有效操作');
 
   // 4. 考试只存一份：快捷输入建课 + 考试 → 倒计时出现 → 课程页改日期 → 倒计时跟着变 → 再说一次「改到」也只改那一条
   const y = new Date().getFullYear() + 1;
-  await page.fill('#quickIn', '石器分析考试 3月20日'); await page.click('#quickF button.pri');
+  await page.fill('#quickIn', '线性代数考试 3月20日'); await page.click('#quickF button.pri');
   await page.waitForSelector('[data-qcourse]');
   await page.selectOption('[data-qcourse]', '__new');
   await page.click('[data-qok]');
@@ -150,11 +153,11 @@ try {
   await page.fill('#examD', `${y}-03-22`); await page.click('#examF button');
   await page.keyboard.press('Escape');
   d = await db(); assert.equal(d.events.length, 1); assert.equal(d.events[0].date, `${y}-03-22`);
-  await page.fill('#quickIn', '石器分析考试改到3月25日'); await page.click('#quickF button.pri');
+  await page.fill('#quickIn', '线性代数考试改到3月25日'); await page.click('#quickF button.pri');
   await page.waitForSelector('.qcard >> text=改到');
   await page.click('[data-qok]');
   d = await db(); assert.equal(d.events.length, 1, '还是只有一条'); assert.equal(d.events[0].date, `${y}-03-25`); assert.equal(d.events[0].id, evId);
-  assert.match(await page.textContent(`[data-cd="event:${evId}"]`), /石器分析/);
+  assert.match(await page.textContent(`[data-cd="event:${evId}"]`), /线性代数/);
 
   // 5. 情报站：两边都发的 Agora 合成一张，右下两个来源
   await page.click('[data-tab=office]');
