@@ -32,7 +32,7 @@ try {
   // 种一点数据，模拟用了一段时间的 App
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
-    localStorage.setItem('wsr4-state', JSON.stringify({ checks: {}, cnt: { german: 3 }, days: {}, todos: [{ id: 't1', t: '给教授发邮件', done: false, d: '2026-11-20', due: null }] }));
+    localStorage.setItem('wsr4-state', JSON.stringify({ checks: {}, cnt: { lang: 3 }, days: {}, todos: [{ id: 't1', t: '给老师发邮件', done: false, d: '2026-11-20', due: null }] }));
     localStorage.setItem('wsr4-ledger', JSON.stringify({ entries: [{ id: 'e1', d: '2026-11-20', t: 'out', a: 12, c: '吃饭', n: '午饭' }] }));
   });
   await page.goto(url);
@@ -49,7 +49,7 @@ try {
   const backup = JSON.parse(await fs.readFile(file, 'utf8'));
   assert.equal(backup.app, 'wsr4');
   for (const k of ['wsr4-state', 'wsr4-hist', 'wsr4-ledger', 'wsr4-model']) assert.ok(k in backup.data, k + ' 应该在备份里');
-  assert.equal(backup.data['wsr4-state'].todos[0].t, '给教授发邮件');
+  assert.equal(backup.data['wsr4-state'].todos[0].t, '给老师发邮件');
   assert.doesNotMatch(JSON.stringify(backup), /token|apikey|api_key|secret|photo|data:image/i);
 
   // 3. 导入：先预览，第一次点不写入，第二次点才覆盖
@@ -76,14 +76,14 @@ try {
   await page.click('[data-chat=bye]');
   await page.waitForSelector('text=等结果 · 回头再说');
 
-  // 5. 「德语那个做了一部分」→ 直接对上德语 → 涂 2 格
+  // 5. 「外语那个做了一部分」→ 直接对上外语 → 涂 2 格
   await page.click('#fab');
-  await page.fill('#capIn', '德语那个完成了');
+  await page.fill('#capIn', '外语那个完成了');
   await page.click('#capF button.pri');
-  await page.click('[data-chat=pick][data-v="item:german"]');
+  await page.click('[data-chat=pick][data-v="item:lang"]');
   await page.click('[data-chat=deg][data-v=part]');
   await page.click('[data-chat=sq][data-v="2"]');
-  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('wsr4-state'))).cnt.german, 5);
+  assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('wsr4-state'))).cnt.lang, 5);
 
   assert.deepEqual(errors, [], '页面不应该有报错');
   console.log('smoke ok');

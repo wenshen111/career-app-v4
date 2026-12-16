@@ -73,9 +73,9 @@ try {
   assert.equal((await ls(B, 'wsr4-ledger')).entries.length, 1, 'B 应该拿到 A 的账');
 
   // B 加一个待办 → 自动传上去 → A 回到前台时拿到
-  await B.keyboard.press('Escape'); await B.click('[data-open=todo]'); await B.fill('#todoIn', '给教授发邮件'); await B.click('#todoF button');
+  await B.keyboard.press('Escape'); await B.click('[data-open=todo]'); await B.fill('#todoIn', '给老师发邮件'); await B.click('#todoF button');
   await B.waitForFunction(() => !JSON.parse(localStorage.getItem('wsr4-sync')).dirty, null, { timeout: 10000 });
-  assert.equal(remote().data['wsr4-state'].todos[0].t, '给教授发邮件');
+  assert.equal(remote().data['wsr4-state'].todos[0].t, '给老师发邮件');
   await A.click('#syGo');
   await A.waitForFunction(() => ((JSON.parse(localStorage.getItem('wsr4-state') || '{}').todos || [])).length === 1, null, { timeout: 10000 });
 

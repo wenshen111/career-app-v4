@@ -297,8 +297,8 @@
    "sq": 20
   },
   {
-   "id": "german",
-   "n": "德语",
+   "id": "lang",
+   "n": "外语",
    "type": "grow",
    "v": 5,
    "d": 4,
@@ -897,7 +897,7 @@
   "i5": "#4DB8FF",
   "i6": "#3AA0F0",
   "i7": "#2B86E0",
-  "german": "#FF7A8A",
+  "lang": "#FF7A8A",
   "i9": "#E0A23B",
   "i10": "#FFB170",
   "i11": "#FFC94D",
@@ -918,9 +918,9 @@
   "i26": "#A0A0B4"
  },
  "alias": {
-  "german": [
-   "德语",
-   "German"
+  "lang": [
+   "外语",
+   "Language"
   ]
  }
 }
